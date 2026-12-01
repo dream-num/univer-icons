@@ -1,5 +1,5 @@
-import type { CSSProperties, ReactElement, Ref, SVGAttributes } from 'react'
-import { createElement, useId, useImperativeHandle, useLayoutEffect, useRef } from 'react'
+import type { CSSProperties, ReactElement, RefObject, SVGAttributes } from 'react'
+import * as React from 'react'
 
 const SVG_STROKE_ELEMENT_SELECTOR =
   'circle, ellipse, line, path, polygon, polyline, rect, text, textPath, tspan, use'
@@ -43,36 +43,100 @@ export type IconElement = IIconElement
 interface IRuntimeProps {
   defIds?: IIconElement['defIds']
   idSuffix: string
+  suppressHydrationWarning: boolean
 }
 
-export function IconBase({ ref, ...props }: { ref: Ref<SVGElement> } & IIconFulfilledProps) {
-  const { preserveStrokeWidth, icon, id, className, extend, ...restProps } = props
-  const cls = `univerjs-icon univerjs-icon-${id} ${className || ''}`.trim()
+const useDOMLayoutEffect = typeof document === 'undefined' ? React.useEffect : React.useLayoutEffect
 
-  const idSuffix = `_${useId()}`
-  const rootRef = useRef<SVGSVGElement | null>(null)
-  useImperativeHandle(ref, () => rootRef.current!)
+// Avoid static missing-export warnings on React 16/17 bundlers while preserving React 18/19 useId.
+const nativeUseId = (React as { useId?: () => string })['useId'.toString() as 'useId']
 
-  useLayoutEffect(() => {
-    if (!preserveStrokeWidth || !rootRef.current || rootRef.current.localName !== icon.tag) {
+let legacyIdPrefix = ''
+let nextLegacyIconId = 0
+
+function createLegacyIdSuffix(): string {
+  if (!legacyIdPrefix) {
+    // Lazily initialized so importing the package never calls Math.random() at module load time.
+    legacyIdPrefix = Math.random().toString(36).slice(2)
+  }
+  return `_${legacyIdPrefix}-${++nextLegacyIconId}`
+}
+
+function useNativeIdSuffix(hasDefIds: boolean): string {
+  const reactId = nativeUseId!()
+  return hasDefIds ? `_${reactId}` : ''
+}
+
+function useLegacyIdSuffix(hasDefIds: boolean, rootRef: RefObject<SVGSVGElement | null>): string {
+  const [suffix, setSuffix] = React.useState(() => (hasDefIds ? createLegacyIdSuffix() : ''))
+
+  useDOMLayoutEffect(() => {
+    if (!hasDefIds) {
       return
     }
 
-    return applyPreserveStrokeWidth(rootRef.current)
-  }, [preserveStrokeWidth, icon])
+    // React 16/17 hydration keeps server-rendered attributes; adopt that scope for subsequent renders.
+    const renderedSuffix = rootRef.current?.getAttribute('data-univer-icon-id')
+    if (renderedSuffix) {
+      if (renderedSuffix !== suffix) {
+        setSuffix(renderedSuffix)
+      }
+      return
+    }
 
-  return render(
-    icon,
-    `${id}`,
-    { defIds: icon.defIds, idSuffix },
-    {
-      ref: rootRef,
-      className: cls,
-      ...restProps,
-    },
-    extend,
-  )
+    if (!suffix) {
+      setSuffix(createLegacyIdSuffix())
+    }
+  }, [hasDefIds, rootRef, suffix])
+
+  return hasDefIds ? suffix : ''
 }
+
+const useIconIdSuffix: (hasDefIds: boolean, rootRef: RefObject<SVGSVGElement | null>) => string =
+  nativeUseId ? useNativeIdSuffix : useLegacyIdSuffix
+
+export const IconBase = React.forwardRef<SVGElement, IIconFulfilledProps>(
+  function IconBase(props, ref) {
+    const { preserveStrokeWidth, icon, id, className, extend, ...restProps } = props
+    const cls = `univerjs-icon univerjs-icon-${id} ${className || ''}`.trim()
+    const hasDefIds = Boolean(icon.defIds?.length)
+
+    const rootRef = React.useRef<SVGSVGElement | null>(null)
+    const idSuffix = useIconIdSuffix(hasDefIds, rootRef)
+    React.useImperativeHandle(ref, () => rootRef.current!)
+
+    useDOMLayoutEffect(() => {
+      const svg = rootRef.current
+      if (!preserveStrokeWidth || !svg || svg.localName !== icon.tag) {
+        return
+      }
+
+      return applyPreserveStrokeWidth(svg)
+    }, [preserveStrokeWidth, icon])
+
+    const useLegacyHydration = !nativeUseId && hasDefIds && Boolean(idSuffix)
+
+    return render(
+      icon,
+      `${id}`,
+      {
+        defIds: icon.defIds,
+        idSuffix,
+        suppressHydrationWarning: useLegacyHydration,
+      },
+      {
+        ...(useLegacyHydration && {
+          'data-univer-icon-id': idSuffix,
+          suppressHydrationWarning: true,
+        }),
+        ref: rootRef,
+        className: cls,
+        ...restProps,
+      },
+      extend,
+    )
+  },
+)
 
 /**
  * use react createElement to render an IconElement with other props
@@ -80,96 +144,55 @@ export function IconBase({ ref, ...props }: { ref: Ref<SVGElement> } & IIconFulf
 function render(
   node: IIconElement,
   id: string,
-  runtimeProps: IRuntimeProps,
+  runtime: IRuntimeProps,
   rootProps?: { [key: string]: any },
   extend?: IExtendProps,
 ): ReactElement {
-  return createElement(
+  const { idSuffix, defIds, suppressHydrationWarning } = runtime
+  const attrs = { ...node.attrs }
+
+  if (extend?.colorChannel1) {
+    if (attrs.fill === 'colorChannel1') {
+      attrs.fill = extend.colorChannel1
+    }
+    if (attrs.stroke === 'colorChannel1') {
+      attrs.stroke = extend.colorChannel1
+    }
+  }
+
+  if (defIds?.length && idSuffix) {
+    for (const [key, value] of Object.entries(attrs)) {
+      if (typeof value !== 'string') {
+        continue
+      }
+
+      if (key === 'id' && defIds.includes(value)) {
+        attrs[key] = value + idSuffix
+      } else if (
+        (key === 'href' || key === 'xlinkHref' || key === 'xlink:href') &&
+        value.startsWith('#') &&
+        defIds.includes(value.slice(1))
+      ) {
+        attrs[key] = value + idSuffix
+      } else if (value.includes('url(#')) {
+        attrs[key] = value.replace(/url\(#([^\s)]+)\)/g, (url, target: string) =>
+          defIds.includes(target) ? `url(#${target}${idSuffix})` : url,
+        )
+      }
+
+      if (suppressHydrationWarning && attrs[key] !== value) {
+        attrs.suppressHydrationWarning = true
+      }
+    }
+  }
+
+  return React.createElement(
     node.tag,
-    {
-      key: id,
-      ...replaceRuntimeIdsAndExtInAttrs(node, runtimeProps, extend),
-      ...rootProps,
-    },
-    (replaceRuntimeIdsInDefs(node, runtimeProps).children || []).map((child, index) =>
-      render(child, `${id}-${node.tag}-${index}`, runtimeProps, undefined, extend),
+    { key: id, ...attrs, ...rootProps },
+    node.children?.map((child, index) =>
+      render(child, `${id}-${node.tag}-${index}`, runtime, undefined, extend),
     ),
   )
-}
-
-// Adds id-suffix to references, returns new attrs.
-function replaceRuntimeIdsAndExtInAttrs(
-  node: IIconElement,
-  runtimeProps: IRuntimeProps,
-  extend?: IExtendProps,
-): IAttrs {
-  // replace extend colorChannel
-  const attrs = { ...node.attrs }
-  if (extend?.colorChannel1 && attrs.fill === 'colorChannel1') {
-    attrs.fill = extend.colorChannel1
-  }
-
-  if (extend?.colorChannel1 && attrs.stroke === 'colorChannel1') {
-    attrs.stroke = extend.colorChannel1
-  }
-
-  if (node.tag === 'mask' && attrs.id) {
-    attrs.id = attrs.id + runtimeProps.idSuffix
-  }
-
-  Object.entries(attrs).forEach(([key, value]) => {
-    if (key === 'mask' && typeof value === 'string') {
-      attrs[key] = value.replace(/url\(#(.*)\)/, `url(#$1${runtimeProps.idSuffix})`)
-    }
-  })
-
-  // If `defIds` is empty, do nothing
-  const { defIds } = runtimeProps
-  if (!defIds || defIds.length === 0) {
-    return attrs
-  }
-
-  // Adds suffix to references
-  if (node.tag === 'use' && attrs['xlink:href']) {
-    attrs['xlink:href'] = attrs['xlink:href'] + runtimeProps.idSuffix
-  }
-  Object.entries(attrs).forEach(([key, value]) => {
-    if (typeof value === 'string') {
-      attrs[key] = value.replace(/url\(#(.*)\)/, `url(#$1${runtimeProps.idSuffix})`)
-    }
-  })
-  return attrs
-}
-
-// Adds id-suffix to definitions, returns new node.
-function replaceRuntimeIdsInDefs(node: IIconElement, runtimeProps: IRuntimeProps): IIconElement {
-  // If `defIds` is empty, do nothing
-  const { defIds } = runtimeProps
-  if (!defIds || defIds.length === 0) {
-    return node
-  }
-
-  // Adds suffix to definition
-  if (node.tag === 'defs' && node.children?.length) {
-    return {
-      ...node,
-      children: node.children.map((child) => {
-        if (typeof child.attrs.id === 'string') {
-          if (defIds && defIds.includes(child.attrs.id)) {
-            return {
-              ...child,
-              attrs: {
-                ...child.attrs,
-                id: child.attrs.id + runtimeProps.idSuffix,
-              },
-            }
-          }
-        }
-        return child
-      }),
-    }
-  }
-  return node
 }
 
 interface IInlineStyleSnapshot {

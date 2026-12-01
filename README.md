@@ -34,7 +34,7 @@ yarn add @univerjs/icons-vue
 
 ## Usage
 
-Use icons just like render a React component:
+React components support React and React DOM 16.9 through 19, including server rendering and hydration.
 
 ```tsx
 import { ShapePieIcon } from '@univerjs/icons'
