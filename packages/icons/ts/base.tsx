@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactElement, RefObject, SVGAttributes } from 'react'
-import * as React from 'react'
+import React from 'react'
 
 const SVG_STROKE_ELEMENT_SELECTOR =
   'circle, ellipse, line, path, polygon, polyline, rect, text, textPath, tspan, use'

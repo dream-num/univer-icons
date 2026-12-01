@@ -7,14 +7,14 @@ export function getIconComponent({
   name: string
   componentName: string
 }) {
-  return `import { createElement, forwardRef } from 'react'
+  return `import React from 'react'
 import type { IconProps } from './base.js'
 import { IconBase } from './base.js'
 
 const element = ${element}
 
-export const ${componentName} = forwardRef<SVGElement, IconProps>(function ${componentName}(props, ref) {
-  return createElement(IconBase, Object.assign({}, props, {
+export const ${componentName} = React.forwardRef<SVGElement, IconProps>(function ${componentName}(props, ref) {
+  return React.createElement(IconBase, Object.assign({}, props, {
     id: '${name}',
     ref,
     icon: element,
