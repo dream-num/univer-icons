@@ -28,7 +28,7 @@ function createComponentFiles() {
       const raw = readFileSync(new URL(icon.path, manifestUrl), 'utf-8')
 
       const ast = parseSvg(raw)
-      const element = normalizeAST(icon.name, ast.children as unknown as IIconNode[])[0]
+      const element = normalizeAST(ast.children as unknown as IIconNode[])[0]
 
       const tsx = getIconComponent({
         element,

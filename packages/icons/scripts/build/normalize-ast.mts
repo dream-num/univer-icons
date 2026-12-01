@@ -26,16 +26,6 @@ interface INormalizationContext {
   idReplacementSet: Set<string>
 }
 
-function normalizeDefinitions(node: IIconElement, context: INormalizationContext) {
-  if (node.tag === 'defs') {
-    node.children?.forEach((def) => {
-      if (typeof def.attrs.id === 'string') {
-        context.idReplacementSet.add(def.attrs.id)
-      }
-    })
-  }
-}
-
 function normalizeAttrs(node: IIconElement) {
   const { attrs } = node
 
@@ -70,7 +60,9 @@ function doNormalize(roots: IIconNode[], context: INormalizationContext): IIconE
     .map((node: IIconElement) => {
       normalizeChildren(node)
       normalizeAttrs(node)
-      normalizeDefinitions(node, context)
+      if (typeof node.attrs.id === 'string' && node.attrs.id.length > 0) {
+        context.idReplacementSet.add(node.attrs.id)
+      }
       return node
     })
 }
@@ -91,12 +83,6 @@ function addDefIds(root: IIconElement, context: INormalizationContext) {
   const defIds = Array.from(context.idReplacementSet)
   if (defIds.length === 0) return
   root.defIds = defIds
-}
-
-function replaceIds(name: string, str: string, set: Set<string>): string {
-  return Array.from(set.keys()).reduce((parsed, currentToReplace) => {
-    return parsed.replace(new RegExp(currentToReplace, 'g'), `${name}_${currentToReplace}`)
-  }, str)
 }
 
 function normalizeStyle(node: IIconElement) {
@@ -123,7 +109,7 @@ function normalizeClassName(node: IIconElement) {
   }
 }
 
-export function normalizeAST(name: string, roots: IIconNode[]): string[] {
+export function normalizeAST(roots: IIconNode[]): string[] {
   const context = createNormalizationContext()
   const normalizedRoots = doNormalize(roots, context)
 
@@ -135,9 +121,7 @@ export function normalizeAST(name: string, roots: IIconNode[]): string[] {
     normalizeWidthAndHeight(root)
   })
 
-  return normalizedRoots.map((root) =>
-    replaceIds(name, JSON.stringify(root), context.idReplacementSet),
-  )
+  return normalizedRoots.map((root) => JSON.stringify(root))
 }
 
 /**
