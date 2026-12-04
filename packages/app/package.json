@@ -16,6 +16,6 @@
     "@tailwindcss/vite": "^4.3.5",
     "@univerjs/icons-svg": "workspace:*",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.3.8"
+    "vite": "^8.4.1"
   }
 }
