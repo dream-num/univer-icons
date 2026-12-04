@@ -166,6 +166,17 @@ export const productLabels: Record<string, string> = {
 export const comparisonFamilies = [
   { id: 'search', title: 'Search & zoom', icons: ['SearchIcon', 'ZoomInIcon', 'ZoomOutIcon'] },
   {
+    id: 'horizontal-alignment',
+    title: 'Horizontal alignment',
+    icons: [
+      'LeftJustifyingIcon',
+      'HorizontallyIcon',
+      'RightJustifyingIcon',
+      'AlignTextBothIcon',
+      'DistributedAlignIcon',
+    ],
+  },
+  {
     id: 'references',
     title: 'Document references',
     icons: [

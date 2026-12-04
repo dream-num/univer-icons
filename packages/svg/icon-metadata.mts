@@ -147,6 +147,9 @@ const explicitIconMetadata = {
     'panel-left-open-icon': ['Expand the left panel.', '展开左侧面板'],
     'view-settings-icon': ['Configure the current view.', '视图设置'],
   }),
+  ...editorIcons('sheets', 'formatting', 'formatting', {
+    'distributed-align-icon': ['Spread cell text evenly across its width.', '分散对齐'],
+  }),
   ...editorIcons('sheets', 'data', 'status', {
     'filter-applied-icon': ['A filter is applied to this column.', '已筛选'],
     'filter-options-icon': ['Open filter options for this column.', '筛选选项'],
