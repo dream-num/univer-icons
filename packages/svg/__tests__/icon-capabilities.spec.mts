@@ -1,11 +1,30 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { getPreserveStrokeWidthSupport } from '../icon-capabilities.mts'
 
 function readSingleIcon(name: string) {
   return readFileSync(new URL(`../single/${name}.svg`, import.meta.url), 'utf8')
 }
+
+it('uses opaque paints and restricts single and double icons to theme colors', () => {
+  const paintPattern = /\b(?:fill|stroke|color)\s*(?:=\s*["']|:)\s*([^"';}]+)/gi
+  for (const group of ['single', 'double', 'other']) {
+    const folder = new URL(`../${group}/`, import.meta.url)
+    for (const name of globSync('*.svg', { cwd: folder })) {
+      const svg = readFileSync(new URL(name, folder), 'utf8')
+      assert.doesNotMatch(svg, /\bopacity\s*[:=]/i, name)
+      for (const [, paint] of svg.matchAll(paintPattern)) {
+        if (group === 'other') {
+          const alpha = /^(?:transparent|rgba\(|hsla\(|#[\da-f]{4}\b|#[\da-f]{8}\b)|\([^)]*\//i
+          assert.doesNotMatch(paint, alpha, name)
+        } else {
+          assert.match(paint.trim(), /^(?:none|black|#000|#000000|#E5E5E5)$/, name)
+        }
+      }
+    }
+  }
+})
 
 describe('getPreserveStrokeWidthSupport', () => {
   it('preserves the strokes of common toolbar actions when enlarged', () => {

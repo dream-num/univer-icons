@@ -126,6 +126,8 @@ The icon resources provided by the designer are placed in `packages/svg/{single,
 
 Please note that the names of the source files should be in kebab case, which means all lowercase with hyphens separating words.
 
+Use opaque colors throughout the artwork, including groups and gradient stops. In `single` and `double`, use only black for the foreground and `#E5E5E5` for the secondary color channel. Leave unpainted areas open with `fill="none"` so the background shows through.
+
 ### Icon optimization and component generation
 
 Run `pnpm build` to refresh the source manifest, validate stroke capabilities, and generate the React and Vue packages through the Node.js and SVGO pipeline.

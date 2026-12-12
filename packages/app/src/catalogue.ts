@@ -177,6 +177,16 @@ export const comparisonFamilies = [
     ],
   },
   {
+    id: 'pivot-fields',
+    title: 'Pivot table fields',
+    icons: [
+      'PivotFilterDoubleIcon',
+      'PivotRowDoubleIcon',
+      'PivotColumnDoubleIcon',
+      'PivotValueDoubleIcon',
+    ],
+  },
+  {
     id: 'references',
     title: 'Document references',
     icons: [
@@ -194,6 +204,19 @@ export const comparisonFamilies = [
       'ReferenceIndexIcon',
       'ReferenceMarkAuthorityIcon',
       'ReferenceAuthoritiesIcon',
+    ],
+  },
+  {
+    id: 'review',
+    title: 'Document review',
+    icons: [
+      'ReviewTrackDoubleIcon',
+      'ReviewAcceptDoubleIcon',
+      'ReviewRejectDoubleIcon',
+      'ReviewPreviousDoubleIcon',
+      'ReviewNextDoubleIcon',
+      'ReviewMarkupDoubleIcon',
+      'ReviewPaneDoubleIcon',
     ],
   },
   {
