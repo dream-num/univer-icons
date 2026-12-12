@@ -177,6 +177,16 @@ export const comparisonFamilies = [
     ],
   },
   {
+    id: 'pivot-fields',
+    title: 'Pivot table fields',
+    icons: [
+      'PivotFilterDoubleIcon',
+      'PivotRowDoubleIcon',
+      'PivotColumnDoubleIcon',
+      'PivotValueDoubleIcon',
+    ],
+  },
+  {
     id: 'references',
     title: 'Document references',
     icons: [

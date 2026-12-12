@@ -162,6 +162,10 @@ const explicitIconMetadata = {
     'distributed-align-icon': ['Spread cell text evenly across its width.', '分散对齐'],
   }),
   ...editorIcons('sheets', 'data', 'status', {
+    'pivot-filter-double-icon': ['Filter fields in a pivot table.', '数据透视表 筛选字段'],
+    'pivot-row-double-icon': ['Row fields in a pivot table.', '数据透视表 行字段'],
+    'pivot-column-double-icon': ['Column fields in a pivot table.', '数据透视表 列字段'],
+    'pivot-value-double-icon': ['Calculated values in a pivot table.', '数据透视表 值字段'],
     'filter-applied-icon': ['A filter is applied to this column.', '已筛选'],
     'filter-options-icon': ['Open filter options for this column.', '筛选选项'],
     'filter-sort-ascending-icon': ['A filtered column sorted in ascending order.', '筛选升序'],
