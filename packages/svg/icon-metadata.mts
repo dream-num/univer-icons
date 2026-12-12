@@ -122,6 +122,17 @@ const explicitIconMetadata = {
     'footnote-settings-double-icon': ['Configure footnotes.', '脚注设置'],
     'endnote-settings-double-icon': ['Configure endnotes.', '尾注设置'],
   }),
+  ...editorIcons('docs', 'collaboration', 'action', {
+    'review-track-double-icon': ['Turn track changes on or off.', '审阅 修订 跟踪更改'],
+    'review-accept-double-icon': ['Accept a tracked change.', '审阅 接受修订'],
+    'review-reject-double-icon': ['Reject a tracked change.', '审阅 拒绝修订'],
+    'review-markup-double-icon': ['Choose which revision marks to show.', '审阅 显示标记'],
+    'review-pane-double-icon': ['Show or hide the reviewing pane.', '审阅窗格 修订列表'],
+  }),
+  ...editorIcons('docs', 'collaboration', 'navigation', {
+    'review-previous-double-icon': ['Go to the previous tracked change.', '审阅 上一处修订'],
+    'review-next-double-icon': ['Go to the next tracked change.', '审阅 下一处修订'],
+  }),
   ...editorIcons('docs', 'layout', 'layout', {
     'wrap-inline-icon': ['Place an object inline with the text.', '嵌入型'],
     'wrap-square-icon': ['Wrap text around the sides of an object.', '四周型'],

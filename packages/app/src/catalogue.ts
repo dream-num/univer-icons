@@ -197,6 +197,19 @@ export const comparisonFamilies = [
     ],
   },
   {
+    id: 'review',
+    title: 'Document review',
+    icons: [
+      'ReviewTrackDoubleIcon',
+      'ReviewAcceptDoubleIcon',
+      'ReviewRejectDoubleIcon',
+      'ReviewPreviousDoubleIcon',
+      'ReviewNextDoubleIcon',
+      'ReviewMarkupDoubleIcon',
+      'ReviewPaneDoubleIcon',
+    ],
+  },
+  {
     id: 'mind-layouts',
     title: 'Mind map layouts',
     icons: [
